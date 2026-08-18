@@ -1,0 +1,105 @@
+import React, { useEffect, useState } from "react";
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
+import { onAuthStateChanged, signOut } from "firebase/auth";
+import { doc, getDoc } from "firebase/firestore";
+
+import { auth, db } from "./components/firebase/firebaseConfig";
+import Login from "./components/login/Login";
+import SignUp from "./components/signup/SignUp";
+import OuerServicesHome from "./components/ourServices/OuerServicesHome";
+import Layout from "./components/layout/Layout";
+import { setForceLogoutCallback } from "./components/utils/authUtils";
+import ManPower from "./components/manpower/ManPower";
+import HomeRent from "./components/home/HomeRent";
+import HomeRentDetails from "./components/home/HomeRentDetails";
+
+export default function App() {
+  const [initializing, setInitializing] = useState(true);
+  const [user, setUser] = useState(null);
+
+  // Force logout callback
+  useEffect(() => {
+    setForceLogoutCallback(() => {
+      setUser(null);
+      setInitializing(false);
+      console.log("Force logout executed");
+    });
+  }, []);
+
+  // Auth state listener
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(
+      auth,
+      async (firebaseUser) => {
+        if (!firebaseUser) {
+          setUser(null);
+          setInitializing(false);
+          return;
+        }
+
+        try {
+          const userRef = doc(db, "users", firebaseUser.uid);
+          const userSnap = await getDoc(userRef);
+
+          if (!userSnap.exists()) {
+            await signOut(auth);
+            setUser(null);
+          } else {
+            setUser(firebaseUser);
+          }
+        } catch (error) {
+          console.error("Auth listener error:", error);
+
+          await signOut(auth);
+          setUser(null);
+        } finally {
+          setInitializing(false);
+        }
+      }
+    );
+
+    return unsubscribe;
+  }, []);
+
+  if (initializing) {
+    return (
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          height: "100vh",
+        }}
+      >
+        <h2>Loading...</h2>
+      </div>
+    );
+  }
+
+  return (
+    <Router>
+      {user ? (
+        <Layout user={user}>
+          <Routes>
+            <Route path="/" element={<OuerServicesHome />} />
+            <Route path="/manpower" element={<ManPower />} />
+            <Route path="/HomeRent" element={<HomeRent />} />
+            <Route path="/HomeRentDetails" element={<HomeRentDetails />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Layout>
+      ) : (
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<SignUp />} />
+          <Route path="*" element={<Navigate to="/login" replace />} />
+        </Routes>
+      )}
+    </Router>
+  );
+}

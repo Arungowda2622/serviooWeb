@@ -1,0 +1,41 @@
+.layout-container {
+  display: flex;
+  height: 100vh;
+  width: 100%;
+}
+
+.layout-main {
+  flex: 1;
+  margin-left: 260px;
+  overflow-y: auto;
+  background-color: #f5f7fb;
+  padding: 20px;
+  transition: margin-left 0.3s ease;
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+  .layout-main {
+    margin-left: 0;
+    padding: 16px;
+    padding-top: 70px;
+  }
+}
+
+/* Scrollbar styling */
+.layout-main::-webkit-scrollbar {
+  width: 8px;
+}
+
+.layout-main::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.layout-main::-webkit-scrollbar-thumb {
+  background: #ddd;
+  border-radius: 4px;
+}
+
+.layout-main::-webkit-scrollbar-thumb:hover {
+  background: #999;
+}
