@@ -17,6 +17,12 @@ import { setForceLogoutCallback } from "./components/utils/authUtils";
 import ManPower from "./components/manpower/ManPower";
 import HomeRent from "./components/home/HomeRent";
 import HomeRentDetails from "./components/home/HomeRentDetails";
+import Services from "./components/services/Services";
+import ConstructionMaterials from "./components/construction/ConstructionMaterials";
+import ConstructionDetails from "./components/construction/ConstructionDetails";
+import ConstructionCart from "./components/construction/ConstructionCart";
+import PaymentSelection from "./components/construction/PaymentSelection";
+import NearbyProperties from "./components/nearByProperties/NearbyProperties";
 
 export default function App() {
   const [initializing, setInitializing] = useState(true);
@@ -89,7 +95,13 @@ export default function App() {
             <Route path="/" element={<OuerServicesHome />} />
             <Route path="/manpower" element={<ManPower />} />
             <Route path="/HomeRent" element={<HomeRent />} />
+            <Route path="/Services" element={<Services />} />
+            <Route path="/ConstructionMaterials" element={<ConstructionMaterials />}/>
+            <Route path="/ConstructionDetails" element={<ConstructionDetails />}/>
+            <Route path="/ConstructionCart" element={<ConstructionCart />}/>
+            <Route path="/PaymentSelection" element={<PaymentSelection />}/>
             <Route path="/HomeRentDetails" element={<HomeRentDetails />} />
+            <Route path="/NearbyProperties" element={<NearbyProperties />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Layout>
