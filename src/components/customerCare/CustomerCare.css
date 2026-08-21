@@ -1,0 +1,158 @@
+.customer-care-page {
+  min-height: 100vh;
+  background-color: #f3f6fb;
+}
+
+.customer-care-container {
+  min-height: calc(100vh - 70px);
+  padding: 25px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  box-sizing: border-box;
+}
+
+/* Support Icon */
+
+.icon-container {
+  background-color: #e6f0ff;
+
+  width: 90px;
+  height: 90px;
+
+  border-radius: 50%;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  margin-bottom: 20px;
+}
+
+.support-icon {
+  font-size: 40px;
+}
+
+/* Title */
+
+.title {
+  font-size: 24px;
+  font-weight: bold;
+  color: #1a1a1a;
+
+  margin: 0 0 10px;
+  text-align: center;
+}
+
+/* Description */
+
+.description {
+  font-size: 15px;
+  color: #555;
+
+  text-align: center;
+  line-height: 22px;
+
+  max-width: 600px;
+
+  margin: 0 0 30px;
+}
+
+/* Support Card */
+
+.support-card {
+  width: 100%;
+  max-width: 500px;
+
+  background-color: #fff;
+
+  border-radius: 15px;
+  padding: 20px;
+
+  box-sizing: border-box;
+
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.card-title {
+  font-size: 18px;
+  font-weight: 600;
+
+  text-align: center;
+  color: #333;
+
+  margin: 0 0 20px;
+}
+
+/* Call Button */
+
+.call-button {
+  width: 100%;
+
+  background-color: #007bff;
+  color: #fff;
+
+  border: none;
+  border-radius: 10px;
+
+  padding: 15px;
+
+  margin-bottom: 12px;
+
+  font-size: 16px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: 0.2s;
+}
+
+.call-button:hover {
+  background-color: #0056b3;
+}
+
+.call-button:active {
+  transform: scale(0.98);
+}
+
+/* Footer */
+
+.footer-box {
+  margin-top: 25px;
+
+  padding: 10px 20px;
+
+  background-color: #e8f9f1;
+
+  border-radius: 20px;
+
+  text-align: center;
+}
+
+.footer-text {
+  color: #0a8f4c;
+  font-weight: 600;
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  .customer-care-container {
+    padding: 20px 15px;
+  }
+
+  .title {
+    font-size: 22px;
+  }
+
+  .description {
+    font-size: 14px;
+  }
+
+  .support-card {
+    padding: 15px;
+  }
+}

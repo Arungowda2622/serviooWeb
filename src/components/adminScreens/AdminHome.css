@@ -1,0 +1,180 @@
+* {
+  box-sizing: border-box;
+}
+
+.dashboard {
+  min-height: 100vh;
+  background: #f5f7fb;
+}
+
+/* ================= HEADER ================= */
+
+.dashboard-header {
+  background: #ffffff;
+  padding: 18px 30px;
+  border-bottom: 1px solid #e5e7eb;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.dashboard-header h2 {
+  margin: 0;
+  color: #222;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+/* ================= BANNER ================= */
+
+.banner {
+  background: linear-gradient(
+    135deg,
+    #667eea,
+    #764ba2
+  );
+
+  padding: 36px 30px;
+
+  border-bottom-left-radius: 28px;
+  border-bottom-right-radius: 28px;
+
+  box-shadow:
+    0 8px 20px
+    rgba(0, 0, 0, 0.15);
+}
+
+.banner h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.banner p {
+  margin-top: 8px;
+  margin-bottom: 0;
+
+  font-size: 15px;
+  color: #e8eaff;
+}
+
+/* ================= CONTENT ================= */
+
+.dashboard-container {
+  padding: 30px;
+  max-width: 1200px;
+  margin: auto;
+}
+
+/* ================= GRID ================= */
+
+.button-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(auto-fit, minmax(190px, 1fr));
+
+  gap: 20px;
+}
+
+/* ================= CARD ================= */
+
+.dashboard-card {
+  height: 140px;
+
+  border: none;
+  border-radius: 18px;
+
+  display: flex;
+  flex-direction: column;
+
+  justify-content: center;
+  align-items: center;
+
+  cursor: pointer;
+
+  color: white;
+
+  box-shadow:
+    0 6px 16px
+    rgba(0, 0, 0, 0.18);
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.dashboard-card:hover {
+  transform: translateY(-6px);
+
+  box-shadow:
+    0 12px 25px
+    rgba(0, 0, 0, 0.25);
+}
+
+.dashboard-card:active {
+  transform: scale(0.97);
+}
+
+/* ================= ICON ================= */
+
+.card-icon {
+  font-size: 36px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ================= TEXT ================= */
+
+.card-title {
+  margin-top: 12px;
+
+  font-size: 16px;
+  font-weight: 700;
+
+  color: #ffffff;
+}
+
+/* ================= MOBILE ================= */
+
+@media (max-width: 768px) {
+  .dashboard-header {
+    padding: 15px 18px;
+  }
+
+  .dashboard-header h2 {
+    font-size: 20px;
+  }
+
+  .banner {
+    padding: 28px 20px;
+  }
+
+  .banner h1 {
+    font-size: 23px;
+  }
+
+  .dashboard-container {
+    padding: 20px 15px;
+  }
+
+  .button-grid {
+    grid-template-columns:
+      repeat(2, 1fr);
+
+    gap: 14px;
+  }
+
+  .dashboard-card {
+    height: 125px;
+  }
+
+  .card-icon {
+    font-size: 30px;
+  }
+
+  .card-title {
+    font-size: 14px;
+  }
+}

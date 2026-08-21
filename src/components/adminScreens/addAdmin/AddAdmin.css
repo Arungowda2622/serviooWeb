@@ -1,0 +1,150 @@
+.admin-page {
+  min-height: 100vh;
+  background-color: #f4f6f8;
+}
+
+.admin-container {
+  padding: 20px;
+  max-width: 900px;
+  margin: auto;
+}
+
+.add-btn {
+  background-color: #efb71b;
+  border: none;
+  padding: 14px 25px;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-bottom: 20px;
+}
+
+.add-btn:hover {
+  opacity: 0.9;
+}
+
+.admin-list {
+  display: grid;
+  gap: 15px;
+}
+
+.admin-card {
+  background: #ffffff;
+  padding: 18px;
+  border-radius: 12px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+.admin-name {
+  margin: 0;
+  font-size: 20px;
+  color: #222;
+}
+
+.admin-info {
+  color: #555;
+  margin: 8px 0;
+}
+
+.button-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.edit-btn,
+.delete-btn {
+  flex: 1;
+  padding: 11px;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.edit-btn {
+  background-color: #007bff;
+}
+
+.delete-btn {
+  background-color: #e53935;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 50px;
+  color: #777;
+  background: white;
+  border-radius: 12px;
+}
+
+/* MODAL */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  z-index: 999;
+  padding: 20px;
+}
+
+.modal-box {
+  background: white;
+  width: 100%;
+  max-width: 450px;
+
+  padding: 25px;
+  border-radius: 14px;
+
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.modal-box h2 {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.modal-box input {
+  width: 100%;
+  box-sizing: border-box;
+
+  padding: 12px;
+  margin-top: 12px;
+
+  border: 1px solid #ccc;
+  border-radius: 8px;
+
+  font-size: 15px;
+}
+
+.save-btn,
+.cancel-btn {
+  width: 100%;
+
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+
+  margin-top: 15px;
+
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.save-btn {
+  background-color: green;
+}
+
+.cancel-btn {
+  background-color: #777;
+}

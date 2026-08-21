@@ -23,6 +23,18 @@ import ConstructionDetails from "./components/construction/ConstructionDetails";
 import ConstructionCart from "./components/construction/ConstructionCart";
 import PaymentSelection from "./components/construction/PaymentSelection";
 import NearbyProperties from "./components/nearByProperties/NearbyProperties";
+import Enquiries from "./components/enquiries/Enquiries";
+import AdminHome from "./components/adminScreens/AdminHome";
+import AddAdmin from "./components/adminScreens/addAdmin/AddAdmin";
+import AddServices from "./components/adminScreens/serviceScreen/AddServices";
+import AddManPower from "./components/adminScreens/manPower/AddManPower";
+import UpdateOrders from "./components/adminScreens/order/UpdateOrders";
+import Users from "./components/adminScreens/users/Users";
+import AddConstruction from "./components/adminScreens/construction/AddConstruction";
+import AddHome from "./components/adminScreens/home/AddHome";
+import AddProperties from "./components/adminScreens/properties/AddProperties";
+import ChangePassword from "./components/changePassword/ChangePassword";
+import CustomerCare from "./components/customerCare/CustomerCare";
 
 export default function App() {
   const [initializing, setInitializing] = useState(true);
@@ -102,6 +114,18 @@ export default function App() {
             <Route path="/PaymentSelection" element={<PaymentSelection />}/>
             <Route path="/HomeRentDetails" element={<HomeRentDetails />} />
             <Route path="/NearbyProperties" element={<NearbyProperties />} />
+            <Route path="/Enquiries" element={<Enquiries />} />
+            <Route path="/adminHome" element={<AdminHome />} />
+            <Route path="/addAdmin" element={<AddAdmin />} />
+            <Route path="/AddServices" element={<AddServices/>} />
+            <Route path="/AddManPower" element={<AddManPower/>} />
+            <Route path="/UpdateOrders" element={<UpdateOrders/>} />
+            <Route path="/Users" element={<Users/>} />
+            <Route path="/AddConstruction" element={<AddConstruction/>} />
+            <Route path="/AddHome" element={<AddHome/>} />
+            <Route path="/AddProperties" element={<AddProperties/>} />
+            <Route path="/change-password" element={<ChangePassword/>} />
+            <Route path="/customer-care" element={<CustomerCare/>} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Layout>

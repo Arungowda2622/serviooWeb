@@ -1,0 +1,230 @@
+.manpower-main {
+  min-height: 100vh;
+  background-color: #f4f6f8;
+}
+
+/* ADD BUTTON */
+
+.add-btn {
+  background-color: #efb71b;
+  margin: 16px;
+  padding: 14px 20px;
+  border-radius: 12px;
+  border: none;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.add-btn:hover {
+  opacity: 0.9;
+}
+
+/* LIST */
+
+.manpower-list {
+  padding: 16px;
+  max-width: 900px;
+  margin: auto;
+}
+
+.manpower-card {
+  background-color: #ffffff;
+  padding: 15px;
+  border-radius: 12px;
+  margin-bottom: 12px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.manpower-name {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* ACTION BUTTONS */
+
+.action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.icon-btn {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.edit-btn {
+  color: #2e86de;
+}
+
+.delete-btn {
+  color: red;
+}
+
+.delete-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* EMPTY */
+
+.empty-state {
+  text-align: center;
+  margin-top: 50px;
+  color: #777;
+  font-size: 16px;
+}
+
+/* MODAL */
+
+.modal-bg {
+  position: fixed;
+
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+
+  background-color: rgba(0, 0, 0, 0.4);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+  z-index: 1000;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 450px;
+
+  background-color: #ffffff;
+  border-radius: 14px;
+
+  padding: 25px;
+
+  position: relative;
+
+  box-shadow:
+    0 10px 30px
+    rgba(0, 0, 0, 0.2);
+}
+
+.modal-card h2 {
+  margin-top: 0;
+  margin-bottom: 20px;
+
+  font-size: 20px;
+}
+
+/* CLOSE */
+
+.close-btn {
+  position: absolute;
+
+  right: 15px;
+  top: 15px;
+
+  border: none;
+  background: transparent;
+
+  cursor: pointer;
+}
+
+/* INPUT */
+
+.manpower-input {
+  width: 100%;
+
+  box-sizing: border-box;
+
+  border: 1px solid #ddd;
+
+  border-radius: 10px;
+
+  padding: 12px;
+
+  font-size: 16px;
+
+  outline: none;
+}
+
+.manpower-input:focus {
+  border-color: #25d366;
+}
+
+/* SAVE */
+
+.save-btn {
+  width: 100%;
+
+  background-color: #25d366;
+
+  color: #ffffff;
+
+  border: none;
+
+  padding: 14px;
+
+  border-radius: 10px;
+
+  margin-top: 15px;
+
+  cursor: pointer;
+
+  font-size: 16px;
+
+  font-weight: 600;
+}
+
+.save-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* CANCEL */
+
+.cancel-btn {
+  width: 100%;
+
+  background: transparent;
+
+  border: none;
+
+  padding: 12px;
+
+  margin-top: 8px;
+
+  cursor: pointer;
+
+  font-size: 15px;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+  .manpower-list {
+    padding: 10px;
+  }
+
+  .manpower-card {
+    padding: 13px;
+  }
+}
