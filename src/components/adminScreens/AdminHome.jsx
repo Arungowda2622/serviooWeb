@@ -1,6 +1,5 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-
 import {
   IoPersonAddOutline,
   IoCubeOutline,
@@ -15,6 +14,7 @@ import {
   IoBusinessOutline,
   IoPersonCircleOutline,
   IoHomeOutline,
+  IoShieldCheckmarkOutline,
 } from "react-icons/io5";
 
 import "./AdminHome.css";
@@ -59,8 +59,8 @@ const AdminHome = () => {
       gradient: ["#485563", "#29323c"],
       onClick: () => navigate("/AddConstruction"),
     },
-    
-    
+
+
     {
       title: "Add Home",
       icon: <IoHomeOutline />,
@@ -72,6 +72,12 @@ const AdminHome = () => {
       icon: <IoCashOutline />,
       gradient: ["#2193b0", "#6dd5ed"],
       onClick: () => navigate("/AddProperties"),
+    },
+    {
+      title: "Civic Assist",
+      icon: <IoShieldCheckmarkOutline />,
+      gradient: ["#00b09b", "#96c93d"],
+      onClick: () => navigate("/AddCivicAssist"),
     },
   ];
 

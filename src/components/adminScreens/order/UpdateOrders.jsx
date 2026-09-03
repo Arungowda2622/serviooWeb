@@ -22,6 +22,9 @@ import {
   IoTrashOutline,
   IoSearchOutline,
   IoFolderOpenOutline,
+  IoShieldCheckmarkOutline,
+  IoBriefcaseOutline,
+  IoConstructOutline,
 } from "react-icons/io5";
 
 import { useNavigate } from "react-router-dom";
@@ -31,7 +34,6 @@ import Header from "../adminHeader/AdminHeader";
 import colors from "../../theme/colors";
 
 import "./UpdateOrders.css";
-
 
 const getStatusColor = (status) => {
   switch (status) {
@@ -51,7 +53,6 @@ const getStatusColor = (status) => {
   }
 };
 
-
 const statusData = [
   { label: "Pending", value: "Pending" },
   { label: "Confirmed", value: "Confirmed" },
@@ -59,11 +60,12 @@ const statusData = [
   { label: "Cancelled", value: "Cancelled" },
 ];
 
-
 const orderTypeData = [
   { label: "Construction Orders", value: "constructionOrders" },
+  { label: "Civic Assist", value: "civicBookings" },
+  { label: "ManPower Bookings", value: "manpowerBookings" },
+  { label: "Service Bookings", value: "serviceBookings" },
 ];
-
 
 const UpdateOrders = () => {
   const navigate = useNavigate();
@@ -75,11 +77,9 @@ const UpdateOrders = () => {
   const [orderType, setOrderType] = useState("orders");
   const [usersMap, setUsersMap] = useState({});
   const [deletingOrderId, setDeletingOrderId] = useState(null);
-  const [statusUpdatingOrderId, setStatusUpdatingOrderId] =
-    useState(null);
+  const [statusUpdatingOrderId, setStatusUpdatingOrderId] = useState(null);
 
-
-  /* ================= FETCH ORDERS ================= */
+  // ================= FETCH ORDERS =================
 
   useEffect(() => {
     setLoading(true);
@@ -105,6 +105,8 @@ const UpdateOrders = () => {
       },
       (error) => {
         console.error("Error fetching orders:", error);
+        setOrders([]);
+        setFilteredOrders([]);
         setLoading(false);
       }
     );
@@ -112,8 +114,7 @@ const UpdateOrders = () => {
     return () => unsubscribe();
   }, [orderType]);
 
-
-  /* ================= FETCH USERS ================= */
+  // ================= FETCH USERS =================
 
   useEffect(() => {
     const unsubscribe = onSnapshot(
@@ -126,14 +127,16 @@ const UpdateOrders = () => {
         });
 
         setUsersMap(map);
+      },
+      (error) => {
+        console.error("User fetch error:", error);
       }
     );
 
     return () => unsubscribe();
   }, []);
 
-
-  /* ================= SEARCH ================= */
+  // ================= SEARCH =================
 
   const handleSearch = (text) => {
     setSearchUTR(text);
@@ -148,10 +151,12 @@ const UpdateOrders = () => {
     const filtered = orders.filter((order) => {
       return (
         order.utrNumber
-          ?.toLowerCase()
+          ?.toString()
+          .toLowerCase()
           .includes(searchText) ||
         order.userId
-          ?.toLowerCase()
+          ?.toString()
+          .toLowerCase()
           .includes(searchText)
       );
     });
@@ -159,21 +164,23 @@ const UpdateOrders = () => {
     setFilteredOrders(filtered);
   };
 
+  // Keep search results in sync when Firestore changes.
+  useEffect(() => {
+    if (searchUTR.trim() === "") {
+      setFilteredOrders(orders);
+    } else {
+      handleSearch(searchUTR);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [orders]);
 
-  /* ================= STATUS UPDATE ================= */
+  // ================= STATUS UPDATE =================
 
-  const handleStatusChange = async (
-    orderId,
-    newStatus
-  ) => {
+  const handleStatusChange = async (orderId, newStatus) => {
     setStatusUpdatingOrderId(orderId);
 
     try {
-      const orderRef = doc(
-        db,
-        orderType,
-        orderId
-      );
+      const orderRef = doc(db, orderType, orderId);
 
       await updateDoc(orderRef, {
         status: newStatus,
@@ -183,10 +190,7 @@ const UpdateOrders = () => {
         `Order status updated to "${newStatus}"`
       );
     } catch (error) {
-      console.error(
-        "Error updating status:",
-        error
-      );
+      console.error("Error updating status:", error);
 
       window.alert(
         "Failed to update order status"
@@ -196,12 +200,11 @@ const UpdateOrders = () => {
     }
   };
 
-
-  /* ================= DELETE ORDER ================= */
+  // ================= DELETE ORDER =================
 
   const handleDelete = async (orderId) => {
     const confirmed = window.confirm(
-      "Are you sure you want to delete this order?"
+      "Are you sure you want to delete this order? This action cannot be undone."
     );
 
     if (!confirmed) return;
@@ -230,8 +233,7 @@ const UpdateOrders = () => {
     }
   };
 
-
-  /* ================= ORDER ICON ================= */
+  // ================= ORDER ICON =================
 
   const getOrderIcon = () => {
     switch (orderType) {
@@ -250,13 +252,21 @@ const UpdateOrders = () => {
       case "foodOrders":
         return <IoRestaurantOutline />;
 
+      case "civicBookings":
+        return <IoShieldCheckmarkOutline />;
+
+      case "manpowerBookings":
+        return <IoBriefcaseOutline />;
+
+      case "serviceBookings":
+        return <IoConstructOutline />;
+
       default:
         return <IoDocumentTextOutline />;
     }
   };
 
-
-  /* ================= CALL USER ================= */
+  // ================= CALL USER =================
 
   const callUser = (phone) => {
     if (!phone) return;
@@ -264,20 +274,18 @@ const UpdateOrders = () => {
     window.location.href = `tel:${phone}`;
   };
 
-
-  /* ================= WHATSAPP ================= */
+  // ================= WHATSAPP =================
 
   const whatsappUser = (phone) => {
     if (!phone) return;
 
     window.open(
-      `https://wa.me/91${phone}`,
+      `https://wa.me/91${String(phone).replace(/\D/g, "")}`,
       "_blank"
     );
   };
 
-
-  /* ================= GOOGLE MAP ================= */
+  // ================= GOOGLE MAP =================
 
   const goToPickup = (pickup) => {
     if (!pickup) return;
@@ -290,11 +298,7 @@ const UpdateOrders = () => {
     window.open(url, "_blank");
   };
 
-
-  const goToDrop = (
-    pickup,
-    destination
-  ) => {
+  const goToDrop = (pickup, destination) => {
     if (!pickup || !destination) return;
 
     const url =
@@ -307,8 +311,113 @@ const UpdateOrders = () => {
     window.open(url, "_blank");
   };
 
+  // ================= FORMAT ADDRESS =================
 
-  /* ================= GET TITLE ================= */
+  const formatAddress = (address) => {
+    if (!address) return "No address";
+
+    if (typeof address === "string") {
+      return address;
+    }
+
+    if (typeof address === "object") {
+      const parts = [
+        address.address,
+        address.city,
+        address.state,
+        address.pinCode,
+        address.pincode,
+        address.zipCode,
+      ]
+        .filter(
+          (value) =>
+            value !== null &&
+            value !== undefined &&
+            typeof value !== "object" &&
+            String(value).trim() !== ""
+        )
+        .map((value) => String(value));
+
+      return parts.join(", ") || "No address";
+    }
+
+    return String(address);
+  };
+
+  // ================= FORMAT DATE =================
+
+  const formatDate = (createdAt) => {
+    if (!createdAt) return "No date";
+
+    try {
+      if (typeof createdAt?.toDate === "function") {
+        return createdAt.toDate().toLocaleString();
+      }
+
+      return new Date(createdAt).toLocaleString();
+    } catch {
+      return "No date";
+    }
+  };
+
+  // ================= GET USER =================
+
+  const getUserName = (item) => {
+    return (
+      item.address?.fullName ||
+      item.name ||
+      usersMap[item.userId]?.name ||
+      usersMap[item.userId]?.fullName ||
+      "Customer"
+    );
+  };
+
+  const getUserPhone = (item) => {
+    return (
+      item.address?.phone ||
+      item.address?.mobileNumber ||
+      item.phoneNumber ||
+      item.mobileNumber ||
+      usersMap[item.userId]?.phone ||
+      usersMap[item.userId]?.mobileNumber ||
+      null
+    );
+  };
+
+  // ================= GET ORDER LABEL =================
+
+  const getOrderLabel = () => {
+    switch (orderType) {
+      case "orders":
+        return "Product Order";
+
+      case "boxDelivery":
+        return "Box Delivery";
+
+      case "chickenFishOrders":
+        return "Chicken/Fish Order";
+
+      case "constructionOrders":
+        return "Construction Order";
+
+      case "foodOrders":
+        return "Food Order";
+
+      case "civicBookings":
+        return "Civic Assist Booking";
+
+      case "manpowerBookings":
+        return "ManPower Booking";
+
+      case "serviceBookings":
+        return "Service Booking";
+
+      default:
+        return "Order";
+    }
+  };
+
+  // ================= GET PAGE TITLE =================
 
   const getPageTitle = () => {
     switch (orderType) {
@@ -327,39 +436,65 @@ const UpdateOrders = () => {
       case "foodOrders":
         return "Manage Food Orders";
 
+      case "civicBookings":
+        return "Manage Civic Assist";
+
+      case "manpowerBookings":
+        return "Manage ManPower Bookings";
+
+      case "serviceBookings":
+        return "Manage Service Bookings";
+
       default:
         return "Manage Orders";
     }
   };
 
+  // ================= CARD CLICK =================
+
+  const handleCardClick = (item) => {
+    return; // Disable navigation on card click for now
+    // if (orderType === "boxDelivery") {
+    //   return;
+    // }
+
+    // if (orderType === "civicBookings") {
+    //   navigate("/civic-booking-details", {
+    //     state: {
+    //       booking: item,
+    //       orderType,
+    //     },
+    //   });
+    //   return;
+    // }
+
+    // navigate("/admin-order-details", {
+    //   state: {
+    //     order: item,
+    //     orderType,
+    //   },
+    // });
+  };
+
+  // ================= RENDER =================
 
   return (
     <div className="update-orders-page">
-
-      <Header
-        title={getPageTitle()}
-      />
-
+      <Header title={getPageTitle()} />
 
       {/* ================= CONTROLS ================= */}
 
       <div className="controls-area">
         <div className="controls-container">
-
           {/* ORDER TYPE */}
 
           <div className="select-group">
-
-            <label>
-              Viewing:
-            </label>
+            <label>Viewing:</label>
 
             <select
               value={orderType}
               onChange={(e) => {
-                setOrderType(
-                  e.target.value
-                );
+                setOrderType(e.target.value);
               }}
             >
               {orderTypeData.map((item) => (
@@ -371,14 +506,11 @@ const UpdateOrders = () => {
                 </option>
               ))}
             </select>
-
           </div>
-
 
           {/* SEARCH */}
 
           <div className="search-container">
-
             <IoSearchOutline size={20} />
 
             <input
@@ -386,231 +518,187 @@ const UpdateOrders = () => {
               placeholder="Search by UTR or User ID..."
               value={searchUTR}
               onChange={(e) =>
-                handleSearch(
-                  e.target.value
-                )
+                handleSearch(e.target.value)
               }
             />
-
           </div>
-
         </div>
       </div>
-
 
       {/* ================= CONTENT ================= */}
 
       {loading ? (
-
         <div className="loading">
-          Loading orders...
+          Loading {getOrderLabel().toLowerCase()}...
         </div>
-
       ) : filteredOrders.length === 0 ? (
-
         <div className="empty-orders">
-
-          <IoFolderOpenOutline
-            size={60}
-          />
+          <IoFolderOpenOutline size={60} />
 
           <p>
-            No {orderType} found.
+            No {orderTypeData.find(
+              (item) => item.value === orderType
+            )?.label || "orders"} found.
           </p>
-
         </div>
-
       ) : (
-
         <div className="orders-list">
-
           {filteredOrders.map((item) => {
-
-            const userName =
-              item.address?.fullName ||
-              usersMap[item.userId]?.name ||
-              usersMap[item.userId]?.fullName ||
-              "Customer";
-
-
-            const userPhone =
-              item.address?.phone ||
-              item.address?.mobileNumber ||
-              usersMap[item.userId]?.phone ||
-              usersMap[item.userId]
-                ?.mobileNumber ||
-              null;
-
+            const userName = getUserName(item);
+            const userPhone = getUserPhone(item);
 
             return (
-
               <div
-                className="order-card"
+                className={`order-card ${
+                  orderType === "boxDelivery"
+                    ? ""
+                    : "clickable"
+                }`}
                 key={item.id}
-                onClick={() => {
-                  if (
-                    orderType !==
-                    "boxDelivery"
-                  ) {
-                    navigate(
-                      "/admin-order-details",
-                      {
-                        state: {
-                          order: item,
-                          orderType:
-                            orderType,
-                        },
-                      }
-                    );
-                  }
-                }}
+                onClick={() => handleCardClick(item)}
               >
-
-                {/* HEADER */}
+                {/* ================= HEADER ================= */}
 
                 <div className="card-header">
-
                   <div className="order-info">
-
                     <div className="order-avatar">
                       {getOrderIcon()}
                     </div>
 
-
                     <div>
-
                       <h3>
                         #
                         {item.id
-                          .substring(0, 8)
+                          ?.substring(0, 8)
                           .toUpperCase()}
                       </h3>
 
                       <span>
-
-                        {orderType === "orders"
-                          ? "Product Order"
-                          : orderType ===
-                            "boxDelivery"
-                          ? "Box Delivery"
-                          : orderType ===
-                            "chickenFishOrders"
-                          ? "Chicken/Fish Order"
-                          : orderType ===
-                            "constructionOrders"
-                          ? "Construction Order"
-                          : orderType ===
-                            "foodOrders"
-                          ? "Food Order"
-                          : "Order"}
-
+                        {getOrderLabel()}
                       </span>
-
                     </div>
-
                   </div>
-
 
                   <span
                     className="status-badge"
                     style={{
                       backgroundColor:
-                        getStatusColor(
-                          item.status
-                        ),
+                        getStatusColor(item.status),
                     }}
                   >
-                    {item.status}
+                    {item.status || "Pending"}
                   </span>
-
                 </div>
 
-
-                {/* USER */}
+                {/* ================= USER ================= */}
 
                 <div className="user-card">
-
                   <div>
-
-                    <h4>
-                      {userName}
-                    </h4>
+                    <h4>{userName}</h4>
 
                     <p>
-                      {userPhone ||
-                        "No phone"}
+                      {userPhone || "No phone"}
                     </p>
-
                   </div>
 
-
                   {userPhone && (
-
                     <div className="user-actions">
-
                       <button
+                        type="button"
                         className="call-btn"
                         onClick={(e) => {
                           e.stopPropagation();
-
-                          callUser(
-                            userPhone
-                          );
+                          callUser(userPhone);
                         }}
+                        title="Call"
                       >
                         <IoCall />
                       </button>
 
-
                       <button
+                        type="button"
                         className="whatsapp-btn"
                         onClick={(e) => {
                           e.stopPropagation();
-
-                          whatsappUser(
-                            userPhone
-                          );
+                          whatsappUser(userPhone);
                         }}
+                        title="WhatsApp"
                       >
                         <IoLogoWhatsapp />
                       </button>
-
                     </div>
-
                   )}
-
                 </div>
 
-
-                {/* PRICE */}
+                {/* ================= PRICE ================= */}
 
                 <div className="price-row">
-
-                  <span>
-                    Total Value
-                  </span>
+                  <span>Total Value</span>
 
                   <strong>
-                    ₹
-                    {item.total ||
-                      item.fare ||
-                      "N/A"}
+                    {orderType === "civicBookings" ||
+                    orderType === "manpowerBookings" ||
+                    orderType === "serviceBookings"
+                      ? "Booking"
+                      : `₹${item.total || item.fare || "N/A"}`}
                   </strong>
-
                 </div>
 
+                {/* ================= CIVIC / MANPOWER / SERVICE ================= */}
 
-                {/* BOX DELIVERY LOCATION */}
-
-                {orderType ===
-                  "boxDelivery" && (
-
+                {(orderType === "civicBookings" ||
+                  orderType === "manpowerBookings" ||
+                  orderType === "serviceBookings") && (
                   <div className="route-box">
-
                     <div className="route-item">
-
                       <div>
+                        <strong>
+                          {orderType === "civicBookings"
+                            ? `🏛️ ${
+                                item.civicType ||
+                                "Civic Assist"
+                              }`
+                            : orderType ===
+                              "manpowerBookings"
+                            ? `🧰 ${
+                                item.manPowerType ||
+                                "ManPower"
+                              }`
+                            : `🛠️ ${
+                                item.serviceType ||
+                                "Service"
+                              }`}
+                        </strong>
 
+                        {item.city && (
+                          <p>
+                            🏙️ City: {item.city}
+                          </p>
+                        )}
+
+                        <p>
+                          📍{" "}
+                          {formatAddress(
+                            item.address
+                          )}
+                        </p>
+
+                        <p>
+                          📝{" "}
+                          {item.description ||
+                            "No description"}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* ================= BOX DELIVERY ================= */}
+
+                {orderType === "boxDelivery" && (
+                  <div className="route-box">
+                    <div className="route-item">
+                      <div>
                         <strong>
                           📍 Pickup Location
                         </strong>
@@ -619,29 +707,22 @@ const UpdateOrders = () => {
                           {item.pickup ||
                             "No pickup location"}
                         </p>
-
                       </div>
 
-
                       <button
+                        type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-
-                          goToPickup(
-                            item.pickup
-                          );
+                          goToPickup(item.pickup);
                         }}
+                        title="Open pickup in Google Maps"
                       >
                         <IoNavigate />
                       </button>
-
                     </div>
 
-
                     <div className="route-item">
-
                       <div>
-
                         <strong>
                           🏁 Drop Location
                         </strong>
@@ -650,45 +731,32 @@ const UpdateOrders = () => {
                           {item.destination ||
                             "No destination"}
                         </p>
-
                       </div>
 
-
                       <button
+                        type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-
                           goToDrop(
                             item.pickup,
                             item.destination
                           );
                         }}
+                        title="Open route in Google Maps"
                       >
                         <IoNavigateCircle />
                       </button>
-
                     </div>
-
                   </div>
-
                 )}
 
-
-                {/* DATE */}
+                {/* ================= DATE ================= */}
 
                 <p className="date-text">
-
-                  🕒{" "}
-
-                  {item.createdAt
-                    ?.toDate?.()
-                    .toLocaleString() ||
-                    "No date"}
-
+                  🕒 {formatDate(item.createdAt)}
                 </p>
 
-
-                {/* ACTION FOOTER */}
+                {/* ================= ACTION FOOTER ================= */}
 
                 <div
                   className="card-footer"
@@ -696,12 +764,10 @@ const UpdateOrders = () => {
                     e.stopPropagation()
                   }
                 >
-
                   <select
                     className="status-select"
                     value={
-                      item.status ||
-                      "Pending"
+                      item.status || "Pending"
                     }
                     disabled={
                       statusUpdatingOrderId ===
@@ -714,57 +780,39 @@ const UpdateOrders = () => {
                       )
                     }
                   >
-
-                    {statusData.map(
-                      (status) => (
-
-                        <option
-                          key={status.value}
-                          value={status.value}
-                        >
-                          {status.label}
-                        </option>
-
-                      )
-                    )}
-
+                    {statusData.map((status) => (
+                      <option
+                        key={status.value}
+                        value={status.value}
+                      >
+                        {status.label}
+                      </option>
+                    ))}
                   </select>
 
-
                   <button
+                    type="button"
                     className="delete-btn"
                     disabled={
                       deletingOrderId ===
                       item.id
                     }
                     onClick={() =>
-                      handleDelete(
-                        item.id
-                      )
+                      handleDelete(item.id)
                     }
                   >
-
-                    {deletingOrderId ===
-                    item.id
+                    {deletingOrderId === item.id
                       ? "Deleting..."
                       : <IoTrashOutline />}
-
                   </button>
-
                 </div>
-
               </div>
-
             );
           })}
-
         </div>
-
       )}
-
     </div>
   );
 };
-
 
 export default UpdateOrders;

@@ -35,6 +35,8 @@ import AddHome from "./components/adminScreens/home/AddHome";
 import AddProperties from "./components/adminScreens/properties/AddProperties";
 import ChangePassword from "./components/changePassword/ChangePassword";
 import CustomerCare from "./components/customerCare/CustomerCare";
+import CivicAssist from "./components/civicAssist/CivicAssist";
+import AddCivicAssist from "./components/adminScreens/civicAssist/AddCivicAssist";
 
 export default function App() {
   const [initializing, setInitializing] = useState(true);
@@ -126,6 +128,8 @@ export default function App() {
             <Route path="/AddProperties" element={<AddProperties/>} />
             <Route path="/change-password" element={<ChangePassword/>} />
             <Route path="/customer-care" element={<CustomerCare/>} />
+            <Route path="/civicAssist" element={<CivicAssist/>} />
+            <Route path="/AddCivicAssist" element={<AddCivicAssist />}/>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Layout>

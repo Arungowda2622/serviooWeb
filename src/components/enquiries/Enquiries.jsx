@@ -7,6 +7,8 @@ import {
   FiCreditCard,
   FiMapPin,
   FiChevronDown,
+  FiTool,
+  FiShield,
 } from "react-icons/fi";
 
 import { db } from "../firebase/firebaseConfig";
@@ -20,10 +22,10 @@ import {
 import { getUserId } from "../utils/authUtils";
 
 const orderTypeData = [
-  {
-    label: "Enquiries",
-    value: "constructionOrders",
-  },
+  { label: "Construction Orders", value: "constructionOrders" },
+  { label: "Civic Assist", value: "civicBookings" },
+  { label: "ManPower Bookings", value: "manpowerBookings" },
+  { label: "Service Bookings", value: "serviceBookings" },
 ];
 
 const Enquiries = () => {
@@ -31,16 +33,96 @@ const Enquiries = () => {
 
   const [loading, setLoading] = useState(true);
   const [usersMap, setUsersMap] = useState({});
-  const [orderType, setOrderType] = useState(
-    "constructionOrders"
-  );
+  const [orderType, setOrderType] = useState("constructionOrders");
   const [orders, setOrders] = useState([]);
-  const [dropdownOpen, setDropdownOpen] =
-    useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
 
-  /* =====================================================
-     FETCH ORDERS
-  ===================================================== */
+  // ================= SAFE VALUE =================
+
+  const safeText = (value, fallback = "") => {
+    if (value === null || value === undefined) return fallback;
+
+    if (typeof value === "string" || typeof value === "number") {
+      return String(value);
+    }
+
+    if (typeof value === "boolean") {
+      return value ? "Yes" : "No";
+    }
+
+    if (value?.toDate instanceof Function) {
+      return value.toDate().toLocaleString();
+    }
+
+    if (typeof value === "object") {
+      try {
+        return JSON.stringify(value);
+      } catch {
+        return fallback;
+      }
+    }
+
+    return String(value);
+  };
+
+  // ================= DATE =================
+
+  const formatDate = (createdAt) => {
+    if (!createdAt) return "Processing...";
+
+    try {
+      if (createdAt?.toDate instanceof Function) {
+        return createdAt.toDate().toLocaleString();
+      }
+
+      if (createdAt instanceof Date) {
+        return createdAt.toLocaleString();
+      }
+
+      return safeText(createdAt, "Processing...");
+    } catch (error) {
+      console.log("Date formatting error:", error);
+      return "Processing...";
+    }
+  };
+
+  // ================= ADDRESS =================
+
+  const formatAddress = (address) => {
+    if (!address) return "No Address";
+
+    if (typeof address === "string") {
+      return address;
+    }
+
+    if (typeof address === "object") {
+      const parts = [
+        address.address,
+        address.city,
+        address.state,
+        address.pinCode,
+        address.pincode,
+        address.zipCode,
+      ]
+        .map((value) => {
+          if (
+            value !== null &&
+            value !== undefined &&
+            typeof value !== "object"
+          ) {
+            return String(value);
+          }
+          return "";
+        })
+        .filter(Boolean);
+
+      return parts.length > 0 ? parts.join(", ") : "No Address";
+    }
+
+    return safeText(address, "No Address");
+  };
+
+  // ================= FETCH DATA =================
 
   const fetchData = async (collectionName) => {
     try {
@@ -65,63 +147,41 @@ const Enquiries = () => {
           id: doc.id,
           ...doc.data(),
         }))
-        .filter(
-          (item) => item.userId === uid
-        );
+        .filter((item) => item.userId === uid);
 
       setOrders(list);
     } catch (error) {
-      console.error(
-        "Fetch orders error:",
-        error
-      );
-
+      console.error(`Error fetching ${collectionName}:`, error);
       setOrders([]);
     } finally {
       setLoading(false);
     }
   };
 
-  /* =====================================================
-     FETCH USERS
-  ===================================================== */
+  // ================= FETCH USERS =================
 
   const fetchUsers = async () => {
     try {
-      const snapshot = await getDocs(
-        collection(db, "users")
-      );
-
+      const snapshot = await getDocs(collection(db, "users"));
       const map = {};
 
       snapshot.forEach((doc) => {
         const data = doc.data();
 
         map[doc.id] = {
-          name:
-            data.fullName ||
-            data.name ||
-            "Customer",
-
-          phone:
-            data.phone ||
-            data.mobileNumber ||
-            "",
+          name: safeText(data.fullName || data.name, "Customer"),
+          phone: safeText(
+            data.phone || data.mobileNumber,
+            "No Phone"
+          ),
         };
       });
 
       setUsersMap(map);
     } catch (error) {
-      console.error(
-        "User fetch error:",
-        error
-      );
+      console.error("User fetch error:", error);
     }
   };
-
-  /* =====================================================
-     LOAD DATA
-  ===================================================== */
 
   useEffect(() => {
     fetchUsers();
@@ -131,53 +191,17 @@ const Enquiries = () => {
     fetchData(orderType);
   }, [orderType]);
 
-  /* =====================================================
-     DATE FORMAT
-  ===================================================== */
+  // ================= STATUS =================
 
-  const formatDate = (createdAt) => {
-    if (!createdAt) {
-      return "Date unavailable";
-    }
-
-    try {
-      if (
-        typeof createdAt.toDate ===
-        "function"
-      ) {
-        return createdAt
-          .toDate()
-          .toLocaleString();
-      }
-
-      return new Date(
-        createdAt
-      ).toLocaleString();
-    } catch {
-      return "Date unavailable";
-    }
-  };
-
-  /* =====================================================
-     STATUS BADGE
-  ===================================================== */
-
-  const StatusBadge = ({
-    status,
-  }) => {
-    const currentStatus =
-      status || "pending";
-
-    const isCompleted =
-      currentStatus.toLowerCase() ===
-      "completed";
+  const StatusBadge = ({ status }) => {
+    const currentStatus = safeText(status, "pending");
 
     return (
       <span
         style={{
           ...styles.badge,
           backgroundColor:
-            isCompleted
+            currentStatus.toLowerCase() === "completed"
               ? "#4CAF50"
               : "#FF9800",
         }}
@@ -187,256 +211,273 @@ const Enquiries = () => {
     );
   };
 
-  /* =====================================================
-     EMPTY STATE
-  ===================================================== */
+  // ================= EMPTY =================
 
-  const EmptyState = () => (
-    <div style={styles.empty}>
-      <div style={styles.emptyIcon}>
-        <FiClipboard
-          size={50}
-          color="#CBD5E1"
-        />
+  const EmptyState = () => {
+    const label =
+      orderTypeData.find((x) => x.value === orderType)?.label ||
+      "orders";
+
+    return (
+      <div style={styles.empty}>
+        <div style={styles.emptyIcon}>
+          <FiClipboard size={50} color="#CBD5E1" />
+        </div>
+
+        <h3 style={styles.emptyTitle}>
+          No {label} Yet
+        </h3>
+
+        <p style={styles.emptyText}>
+          Your {label.toLowerCase()} will appear here.
+        </p>
       </div>
+    );
+  };
 
-      <h3 style={styles.emptyTitle}>
-        No Enquiries Yet
-      </h3>
+  // ================= CARD WRAPPER =================
 
-      <p style={styles.emptyText}>
-        Your enquiries will appear here.
-      </p>
+  const CardWrapper = ({ children, clickable = false }) => (
+    <div
+      style={{
+        ...styles.card,
+        ...(clickable ? styles.clickableCard : {}),
+      }}
+    >
+      <div style={styles.leftStrip} />
+      <div style={styles.cardContent}>{children}</div>
     </div>
   );
 
-  /* =====================================================
-     ORDER CARD
-  ===================================================== */
+  // ================= CONSTRUCTION / ENQUIRY =================
+
+  const renderConstruction = (item) => {
+    return (
+      <CardWrapper key={item.id} clickable>
+        <div style={styles.cardClickOverlay}>
+          <div style={styles.cardHeader}>
+            <span style={styles.id}>
+              Enquiry #{item.id?.slice(0, 8)}
+            </span>
+
+            <StatusBadge status={item.status} />
+          </div>
+
+          <div style={styles.infoRow}>
+            <FiUser size={17} color="#64748B" />
+            <span>{safeText(item.address?.fullName, "Customer")}</span>
+          </div>
+
+          <div style={styles.infoRow}>
+            <FiPhone size={17} color="#64748B" />
+            <span>
+              {safeText(item.address?.mobileNumber, "No Phone")}
+            </span>
+          </div>
+
+          <div style={styles.amount}>
+            ₹ {safeText(item.total, "0")}
+          </div>
+
+          <div style={styles.infoRow}>
+            <FiCreditCard size={17} color="#64748B" />
+            <span>
+              Payment:{" "}
+              {safeText(item.paymentMethod, "Not specified")}
+            </span>
+          </div>
+
+          <div style={styles.infoRow}>
+            <FiMapPin size={17} color="#64748B" />
+            <span>{formatAddress(item.address)}</span>
+          </div>
+
+          <div style={styles.date}>
+            {formatDate(item.createdAt)}
+          </div>
+        </div>
+      </CardWrapper>
+    );
+  };
+
+  // ================= MANPOWER =================
+
+  const renderManpower = (item) => {
+    return (
+      <CardWrapper key={item.id}>
+        <div style={styles.cardHeader}>
+          <span style={styles.id}>
+            ManPower Booking #{item.id?.slice(0, 8)}
+          </span>
+
+          <StatusBadge status={item.status} />
+        </div>
+
+        <div style={styles.infoRow}>
+          <FiUser size={17} color="#64748B" />
+          <span>{safeText(item.name, "Customer")}</span>
+        </div>
+
+        <div style={styles.infoRow}>
+          <FiPhone size={17} color="#64748B" />
+          <span>{safeText(item.phoneNumber, "No Phone")}</span>
+        </div>
+
+        <div style={styles.infoRow}>
+          <FiTool size={17} color="#64748B" />
+          <span>
+            Service: {safeText(item.manPowerType, "ManPower")}
+          </span>
+        </div>
+
+        <div style={styles.infoRow}>
+          <FiMapPin size={17} color="#64748B" />
+          <span>{formatAddress(item.address)}</span>
+        </div>
+
+        <div style={styles.description}>
+          📝 {safeText(item.description, "No Description")}
+        </div>
+
+        <div style={styles.date}>
+          {formatDate(item.createdAt)}
+        </div>
+      </CardWrapper>
+    );
+  };
+
+  // ================= SERVICE BOOKINGS =================
+
+  const renderService = (item) => {
+    return (
+      <CardWrapper key={item.id}>
+        <div style={styles.cardHeader}>
+          <span style={styles.id}>
+            Service Booking #{item.id?.slice(0, 8)}
+          </span>
+
+          <StatusBadge status={item.status} />
+        </div>
+
+        <div style={styles.infoRow}>
+          <FiUser size={17} color="#64748B" />
+          <span>{safeText(item.name, "Customer")}</span>
+        </div>
+
+        <div style={styles.infoRow}>
+          <FiPhone size={17} color="#64748B" />
+          <span>{safeText(item.phoneNumber, "No Phone")}</span>
+        </div>
+
+        <div style={styles.infoRow}>
+          <FiTool size={17} color="#64748B" />
+          <span>
+            Service: {safeText(item.serviceType, "Service")}
+          </span>
+        </div>
+
+        <div style={styles.infoRow}>
+          <FiMapPin size={17} color="#64748B" />
+          <span>{formatAddress(item.address)}</span>
+        </div>
+
+        <div style={styles.description}>
+          📝 {safeText(item.description, "No Description")}
+        </div>
+
+        <div style={styles.date}>
+          {formatDate(item.createdAt)}
+        </div>
+      </CardWrapper>
+    );
+  };
+
+  // ================= CIVIC ASSIST =================
+
+  const renderCivic = (item) => {
+    return (
+      <CardWrapper key={item.id} clickable>
+        <div style={styles.cardClickOverlay}>
+          <div style={styles.cardHeader}>
+            <span style={styles.id}>
+              Civic Assist #{item.id?.slice(0, 8)}
+            </span>
+
+            <StatusBadge status={item.status} />
+          </div>
+
+          <div style={styles.infoRow}>
+            <FiUser size={17} color="#64748B" />
+            <span>{safeText(item.name, "Customer")}</span>
+          </div>
+
+          <div style={styles.infoRow}>
+            <FiPhone size={17} color="#64748B" />
+            <span>
+              {safeText(
+                item.phoneNumber || item.mobileNumber,
+                "No Phone"
+              )}
+            </span>
+          </div>
+
+          <div style={styles.infoRow}>
+            <FiShield size={17} color="#64748B" />
+            <span>
+              Service: {safeText(item.civicType, "Civic Assist")}
+            </span>
+          </div>
+
+          {item.city && (
+            <div style={styles.infoRow}>
+              <span style={styles.cityIcon}>🏙️</span>
+              <span>City: {safeText(item.city)}</span>
+            </div>
+          )}
+
+          <div style={styles.infoRow}>
+            <FiMapPin size={17} color="#64748B" />
+            <span>{formatAddress(item.address)}</span>
+          </div>
+
+          <div style={styles.description}>
+            📝 {safeText(item.description, "No Description")}
+          </div>
+
+          <div style={styles.date}>
+            {formatDate(item.createdAt)}
+          </div>
+        </div>
+      </CardWrapper>
+    );
+  };
+
+  // ================= RENDER ORDER =================
 
   const renderOrder = (item) => {
-    return (
-      <div
-        key={item.id}
-        style={styles.card}
-        onClick={() =>
-          navigate("/OrderDetails", {
-            state: {
-              order: item,
-            },
-          })
-        }
-      >
-        {/* LEFT STRIP */}
+    if (orderType === "civicBookings") {
+      return renderCivic(item);
+    }
 
-        <div style={styles.leftStrip} />
+    if (orderType === "manpowerBookings") {
+      return renderManpower(item);
+    }
 
-        {/* CONTENT */}
+    if (orderType === "serviceBookings") {
+      return renderService(item);
+    }
 
-        <div style={styles.cardContent}>
-
-          {/* HEADER */}
-
-          <div style={styles.cardHeader}>
-            <span style={styles.id}>
-              Enquiry #
-              {item.id.slice(0, 8)}
-            </span>
-
-            <StatusBadge
-              status={item.status}
-            />
-          </div>
-
-          {/* CUSTOMER */}
-
-          <div style={styles.infoRow}>
-            <FiUser
-              size={17}
-              color="#64748B"
-            />
-
-            <span>
-              {item.address?.fullName ||
-                "Customer"}
-            </span>
-          </div>
-
-          {/* PHONE */}
-
-          <div style={styles.infoRow}>
-            <FiPhone
-              size={17}
-              color="#64748B"
-            />
-
-            <span>
-              {item.address
-                ?.mobileNumber ||
-                "No Phone"}
-            </span>
-          </div>
-
-          {/* AMOUNT */}
-
-          <div style={styles.amount}>
-            ₹ {item.total || 0}
-          </div>
-
-          {/* PAYMENT */}
-
-          <div style={styles.infoRow}>
-            <FiCreditCard
-              size={17}
-              color="#64748B"
-            />
-
-            <span>
-              Payment:{" "}
-              {item.paymentMethod ||
-                "Not specified"}
-            </span>
-          </div>
-
-          {/* ADDRESS */}
-
-          <div style={styles.infoRow}>
-            <FiMapPin
-              size={17}
-              color="#64748B"
-            />
-
-            <span>
-              {item.address?.address ||
-                "Address unavailable"}
-
-              {item.address?.city
-                ? `, ${item.address.city}`
-                : ""}
-            </span>
-          </div>
-
-          {/* DATE */}
-
-          <div style={styles.date}>
-            {formatDate(
-              item.createdAt
-            )}
-          </div>
-
-        </div>
-      </div>
-    );
+    return renderConstruction(item);
   };
 
-  /* =====================================================
-     DELIVERY CARD
-  ===================================================== */
-
-  const renderDelivery = (item) => {
-    const customer =
-      usersMap[item.userId];
-
-    return (
-      <div
-        key={item.id}
-        style={styles.card}
-      >
-        <div style={styles.leftStrip} />
-
-        <div style={styles.cardContent}>
-
-          <div style={styles.cardHeader}>
-            <span style={styles.id}>
-              Delivery #
-              {item.id.slice(0, 8)}
-            </span>
-
-            <StatusBadge
-              status={item.status}
-            />
-          </div>
-
-          <div style={styles.infoRow}>
-            <FiUser size={17} />
-
-            <span>
-              {customer?.name ||
-                "Customer"}
-            </span>
-          </div>
-
-          <div style={styles.infoRow}>
-            <FiPhone size={17} />
-
-            <span>
-              {customer?.phone ||
-                "No Phone"}
-            </span>
-          </div>
-
-          <div style={styles.amount}>
-            ₹ {item.fare || 0}
-          </div>
-
-          <div style={styles.infoRow}>
-            <FiCreditCard size={17} />
-
-            <span>
-              Payment:{" "}
-              {item.paymentMethod ||
-                "Not specified"}
-            </span>
-          </div>
-
-          <div style={styles.infoRow}>
-            <FiMapPin size={17} />
-
-            <span>
-              Pickup:{" "}
-              {item.pickupName}
-            </span>
-          </div>
-
-          <div style={styles.infoRow}>
-            <FiMapPin size={17} />
-
-            <span>
-              Drop:{" "}
-              {item.destinationName}
-            </span>
-          </div>
-
-          <div style={styles.infoRow}>
-            {item.distance} km •{" "}
-            {item.duration}
-          </div>
-
-          <div style={styles.date}>
-            {formatDate(
-              item.createdAt
-            )}
-          </div>
-
-        </div>
-      </div>
-    );
-  };
-
-  /* =====================================================
-     UI
-  ===================================================== */
+  // ================= UI =================
 
   return (
     <div style={styles.container}>
-
       {/* HEADER */}
-
       <div style={styles.header}>
         <div>
-          <h1 style={styles.headerTitle}>
-            My Orders
-          </h1>
+          <h1 style={styles.headerTitle}>My Orders</h1>
 
           <p style={styles.headerSubtitle}>
             View your enquiries and orders
@@ -449,28 +490,18 @@ const Enquiries = () => {
       </div>
 
       {/* CONTENT */}
-
       <div style={styles.content}>
-
-        {/* ORDER TYPE DROPDOWN */}
-
+        {/* DROPDOWN */}
         <div style={styles.dropdownWrapper}>
-
           <button
             type="button"
             style={styles.dropdown}
-            onClick={() =>
-              setDropdownOpen(
-                !dropdownOpen
-              )
-            }
+            onClick={() => setDropdownOpen((prev) => !prev)}
           >
             <span>
               {
                 orderTypeData.find(
-                  (item) =>
-                    item.value ===
-                    orderType
+                  (item) => item.value === orderType
                 )?.label
               }
             </span>
@@ -478,119 +509,95 @@ const Enquiries = () => {
             <FiChevronDown
               size={20}
               style={{
-                transform:
-                  dropdownOpen
-                    ? "rotate(180deg)"
-                    : "rotate(0deg)",
-                transition:
-                  "0.2s ease",
+                transform: dropdownOpen
+                  ? "rotate(180deg)"
+                  : "rotate(0deg)",
+                transition: "0.2s ease",
               }}
             />
           </button>
 
           {dropdownOpen && (
-            <div
-              style={
-                styles.dropdownMenu
-              }
-            >
-              {orderTypeData.map(
-                (item) => (
-                  <button
-                    type="button"
-                    key={
-                      item.value
-                    }
-                    style={{
-                      ...styles.dropdownItem,
-                      ...(orderType ===
-                      item.value
-                        ? styles.dropdownActive
-                        : {}),
-                    }}
-                    onClick={() => {
-                      setOrderType(
-                        item.value
-                      );
-
-                      setDropdownOpen(
-                        false
-                      );
-                    }}
-                  >
-                    {item.label}
-                  </button>
-                )
-              )}
+            <div style={styles.dropdownMenu}>
+              {orderTypeData.map((item) => (
+                <button
+                  type="button"
+                  key={item.value}
+                  style={{
+                    ...styles.dropdownItem,
+                    ...(orderType === item.value
+                      ? styles.dropdownActive
+                      : {}),
+                  }}
+                  onClick={() => {
+                    setOrderType(item.value);
+                    setDropdownOpen(false);
+                  }}
+                >
+                  {item.label}
+                </button>
+              ))}
             </div>
           )}
-
         </div>
 
         {/* LOADING */}
-
         {loading ? (
-          <div
-            style={
-              styles.loaderContainer
-            }
-          >
+          <div style={styles.loaderContainer}>
             <div style={styles.loader} />
-
             <p style={styles.loadingText}>
-              Loading enquiries...
+              Loading {orderTypeData
+                .find((x) => x.value === orderType)
+                ?.label?.toLowerCase() || "orders"}
+              ...
             </p>
           </div>
         ) : orders.length > 0 ? (
-
-          /* ORDERS */
-
           <div style={styles.orderList}>
-            {orders.map((item) =>
-              orderType ===
-              "boxDelivery"
-                ? renderDelivery(item)
-                : renderOrder(item)
-            )}
+            {orders.map((item) => renderOrder(item))}
           </div>
-
         ) : (
-
-          /* EMPTY */
-
           <EmptyState />
-
         )}
-
       </div>
+
+      {/* RESPONSIVE CSS */}
+      <style>{`
+        @keyframes spin {
+          from {
+            transform: rotate(0deg);
+          }
+          to {
+            transform: rotate(360deg);
+          }
+        }
+
+        @media (max-width: 768px) {
+          .enquiries-content {
+            padding: 18px 14px 60px;
+          }
+        }
+      `}</style>
     </div>
   );
 };
 
 export default Enquiries;
 
-/* =====================================================
-   STYLES
-===================================================== */
-
 const styles = {
   container: {
     minHeight: "100vh",
-    background:
-      "linear-gradient(135deg, #F5F7FB, #EEF2FF)",
+    background: "linear-gradient(135deg, #F5F7FB, #EEF2FF)",
   },
 
   header: {
     minHeight: 82,
-    padding:
-      "15px 30px",
+    padding: "15px 30px",
     background: "#FFFFFF",
-    borderBottom:
-      "1px solid #E5E7EB",
+    borderBottom: "1px solid #E5E7EB",
     display: "flex",
     alignItems: "center",
-    justifyContent:
-      "space-between",
+    justifyContent: "space-between",
     boxSizing: "border-box",
   },
 
@@ -602,8 +609,7 @@ const styles = {
   },
 
   headerSubtitle: {
-    margin:
-      "5px 0 0",
+    margin: "5px 0 0",
     fontSize: 14,
     color: "#64748B",
   },
@@ -612,8 +618,7 @@ const styles = {
     width: 48,
     height: 48,
     borderRadius: 14,
-    background:
-      "linear-gradient(135deg, #007AFF, #5B86E5)",
+    background: "linear-gradient(135deg, #007AFF, #5B86E5)",
     color: "#FFFFFF",
     display: "flex",
     alignItems: "center",
@@ -624,8 +629,7 @@ const styles = {
     width: "100%",
     maxWidth: 1000,
     margin: "0 auto",
-    padding:
-      "25px 20px 80px",
+    padding: "25px 20px 80px",
     boxSizing: "border-box",
   },
 
@@ -638,21 +642,17 @@ const styles = {
   dropdown: {
     width: "100%",
     height: 52,
-    padding:
-      "0 15px",
-    border:
-      "1px solid #D1D5DB",
+    padding: "0 15px",
+    border: "1px solid #D1D5DB",
     borderRadius: 12,
     background: "#FFFFFF",
     display: "flex",
     alignItems: "center",
-    justifyContent:
-      "space-between",
+    justifyContent: "space-between",
     cursor: "pointer",
     fontSize: 15,
     color: "#1F2937",
-    boxShadow:
-      "0 3px 10px rgba(0,0,0,0.05)",
+    boxShadow: "0 3px 10px rgba(0,0,0,0.05)",
   },
 
   dropdownMenu: {
@@ -662,10 +662,8 @@ const styles = {
     right: 0,
     background: "#FFFFFF",
     borderRadius: 12,
-    border:
-      "1px solid #E5E7EB",
-    boxShadow:
-      "0 10px 25px rgba(0,0,0,0.12)",
+    border: "1px solid #E5E7EB",
+    boxShadow: "0 10px 25px rgba(0,0,0,0.12)",
     zIndex: 100,
     overflow: "hidden",
   },
@@ -699,19 +697,25 @@ const styles = {
     borderRadius: 16,
     padding: 16,
     boxSizing: "border-box",
-    boxShadow:
-      "0 5px 18px rgba(0,0,0,0.07)",
-    border:
-      "1px solid #E5E7EB",
+    boxShadow: "0 5px 18px rgba(0,0,0,0.07)",
+    border: "1px solid #E5E7EB",
+    width: "100%",
+  },
+
+  clickableCard: {
     cursor: "pointer",
+  },
+
+  cardClickOverlay: {
+    flex: 1,
+    minWidth: 0,
   },
 
   leftStrip: {
     width: 5,
     flexShrink: 0,
     borderRadius: 5,
-    background:
-      "linear-gradient(180deg, #007AFF, #5B86E5)",
+    background: "linear-gradient(180deg, #007AFF, #5B86E5)",
     marginRight: 15,
   },
 
@@ -723,8 +727,7 @@ const styles = {
   cardHeader: {
     display: "flex",
     alignItems: "center",
-    justifyContent:
-      "space-between",
+    justifyContent: "space-between",
     gap: 10,
     marginBottom: 8,
   },
@@ -742,27 +745,37 @@ const styles = {
     fontSize: 14,
     color: "#475569",
     marginTop: 7,
+    wordBreak: "break-word",
+  },
+
+  description: {
+    fontSize: 14,
+    color: "#475569",
+    marginTop: 9,
+    lineHeight: 1.5,
+    wordBreak: "break-word",
+  },
+
+  cityIcon: {
+    fontSize: 16,
   },
 
   amount: {
     fontSize: 20,
     fontWeight: 800,
     color: "#111827",
-    margin:
-      "10px 0 4px",
+    margin: "10px 0 4px",
   },
 
   badge: {
     display: "inline-flex",
     alignItems: "center",
-    padding:
-      "5px 11px",
+    padding: "5px 11px",
     borderRadius: 20,
     color: "#FFFFFF",
     fontSize: 12,
     fontWeight: 700,
-    textTransform:
-      "capitalize",
+    textTransform: "capitalize",
     whiteSpace: "nowrap",
   },
 
@@ -792,8 +805,7 @@ const styles = {
   },
 
   emptyTitle: {
-    margin:
-      "18px 0 5px",
+    margin: "18px 0 5px",
     fontSize: 20,
     color: "#334155",
   },
@@ -816,12 +828,9 @@ const styles = {
     width: 40,
     height: 40,
     borderRadius: "50%",
-    border:
-      "4px solid #E2E8F0",
-    borderTop:
-      "4px solid #007AFF",
-    animation:
-      "spin 0.8s linear infinite",
+    border: "4px solid #E2E8F0",
+    borderTop: "4px solid #007AFF",
+    animation: "spin 0.8s linear infinite",
   },
 
   loadingText: {

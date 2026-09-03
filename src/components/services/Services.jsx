@@ -13,9 +13,15 @@ import {
   FiLoader,
   FiBriefcase,
 } from "react-icons/fi";
-import { collection, onSnapshot } from "firebase/firestore";
+import {
+  addDoc,
+  collection,
+  onSnapshot,
+  serverTimestamp,
+} from "firebase/firestore";
 
 import { db } from "../firebase/firebaseConfig";
+import { waitForAuthUser } from "../utils/authUtils";
 
 const Services = () => {
   const navigate = useNavigate();
@@ -31,6 +37,8 @@ const Services = () => {
 
   const [loading, setLoading] = useState(true);
   const [searchText, setSearchText] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
 
   /* ==========================================
      FETCH SERVICES
@@ -111,7 +119,9 @@ const Services = () => {
      SUBMIT FORM
   ========================================== */
 
-  const submitForm = () => {
+  const submitForm = async () => {
+    if (isSubmitting) return;
+
     if (
       !name.trim() ||
       !phoneNumber.trim() ||
@@ -119,30 +129,55 @@ const Services = () => {
       !description.trim() ||
       !address.trim()
     ) {
-      window.alert(
-        "Please fill all required fields"
-      );
-
+      window.alert("Please fill all required fields");
       return;
     }
 
-    const whatsappNumber = "916362775151";
+    setIsSubmitting(true);
 
-    const message = `
-🛠 *Service Request*
+    try {
+      const user = await waitForAuthUser();
 
-👤 *Name:* ${name}
-📞 *Phone:* ${phoneNumber}
-🧰 *Service Type:* ${serviceType}
-📍 *Address:* ${address}
-📝 *Description:* ${description}
-`;
+      if (!user) {
+        window.alert("Unable to get your account. Please try again.");
+        return;
+      }
 
-    const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
-      message
-    )}`;
+      // Same Firestore booking logic as React Native.
+      await addDoc(collection(db, "serviceBookings"), {
+        userId: user.uid,
+        name: name.trim(),
+        phoneNumber: phoneNumber.trim(),
+        serviceType,
+        description: description.trim(),
+        address: address.trim(),
+        status: "pending",
+        submittedVia: "whatsapp",
+        createdAt: serverTimestamp(),
+      });
 
-    window.open(url, "_blank");
+      // React Native uses whatsapp://. On the web use wa.me.
+      const whatsappNumber = "916362775151";
+
+      const message = `🛠 Service Request
+
+👤 Name: ${name.trim()}
+📞 Phone: ${phoneNumber.trim()}
+🧰 Service Type: ${serviceType}
+📍 Address: ${address.trim()}
+📝 Description: ${description.trim()}`;
+
+      const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
+        message
+      )}`;
+
+      window.open(url, "_blank", "noopener,noreferrer");
+    } catch (error) {
+      console.error("Service booking error:", error);
+      window.alert("Unable to save your request. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -439,28 +474,34 @@ const Services = () => {
 
             <button
               type="button"
-              style={styles.submitButton}
+              style={{
+                ...styles.submitButton,
+                opacity: isSubmitting ? 0.7 : 1,
+                cursor: isSubmitting ? "not-allowed" : "pointer",
+              }}
               onClick={submitForm}
+              disabled={isSubmitting}
               onMouseEnter={(e) => {
-                e.currentTarget.style.transform =
-                  "translateY(-2px)";
-
+                if (isSubmitting) return;
+                e.currentTarget.style.transform = "translateY(-2px)";
                 e.currentTarget.style.boxShadow =
                   "0 8px 20px rgba(37,211,102,0.25)";
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.transform =
-                  "translateY(0)";
-
-                e.currentTarget.style.boxShadow =
-                  "none";
+                e.currentTarget.style.transform = "translateY(0)";
+                e.currentTarget.style.boxShadow = "none";
               }}
             >
-              <FiMessageCircle size={22} />
+              {isSubmitting ? (
+                <FiLoader
+                  size={22}
+                  style={{ animation: "services-spin 1s linear infinite" }}
+                />
+              ) : (
+                <FiMessageCircle size={22} />
+              )}
 
-              <span>
-                Send via WhatsApp
-              </span>
+              <span>{isSubmitting ? "Saving..." : "Send via WhatsApp"}</span>
             </button>
 
           </div>

@@ -12,12 +12,37 @@ import {
   FiMessageCircle,
   FiLoader,
 } from "react-icons/fi";
-import { collection, onSnapshot } from "firebase/firestore";
+import {
+  addDoc,
+  collection,
+  onSnapshot,
+  serverTimestamp,
+} from "firebase/firestore";
 
 import { db } from "../firebase/firebaseConfig";
+import { waitForAuthUser } from "../utils/authUtils";
+
+const injectManPowerStyles = () => {
+  if (typeof document === "undefined") return;
+  if (document.getElementById("manpower-spin-keyframes")) return;
+
+  const style = document.createElement("style");
+  style.id = "manpower-spin-keyframes";
+  style.textContent = `
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+  `;
+  document.head.appendChild(style);
+};
 
 const ManPower = () => {
   const navigate = useNavigate();
+
+  useEffect(() => {
+    injectManPowerStyles();
+  }, []);
 
   const [name, setName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
@@ -30,6 +55,7 @@ const ManPower = () => {
 
   const [loading, setLoading] = useState(true);
   const [searchText, setSearchText] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // =========================
   // Fetch Manpower Types
@@ -105,7 +131,9 @@ const ManPower = () => {
   // Submit Form
   // =========================
 
-  const submitForm = () => {
+  const submitForm = async () => {
+    if (isSubmitting) return;
+
     if (
       !name.trim() ||
       !phoneNumber.trim() ||
@@ -117,23 +145,55 @@ const ManPower = () => {
       return;
     }
 
-    const whatsappNumber = "916362775151";
+    setIsSubmitting(true);
 
-    const message = `
-👷 *ManPower Request*
+    try {
+      const user = await waitForAuthUser();
 
-👤 *Name:* ${name}
-📞 *Phone:* ${phoneNumber}
-🧰 *ManPower Type:* ${manPowerType}
-📍 *Address:* ${address}
-📝 *Description:* ${description}
-`;
+      if (!user) {
+        window.alert(
+          "Unable to get your account. Please try again."
+        );
+        return;
+      }
 
-    const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
-      message
-    )}`;
+      // Same Firestore booking logic as React Native
+      await addDoc(collection(db, "manpowerBookings"), {
+        userId: user.uid,
+        name: name.trim(),
+        phoneNumber: phoneNumber.trim(),
+        manPowerType,
+        description: description.trim(),
+        address: address.trim(),
+        status: "pending",
+        submittedVia: "whatsapp",
+        createdAt: serverTimestamp(),
+      });
 
-    window.open(url, "_blank");
+      // Same WhatsApp recipient and message
+      const whatsappNumber = "916362775151";
+
+      const message = `ManPower Request
+
+Name: ${name.trim()}
+Phone: ${phoneNumber.trim()}
+ManPower Type: ${manPowerType}
+Address: ${address.trim()}
+Description: ${description.trim()}`;
+
+      const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
+        message
+      )}`;
+
+      window.open(url, "_blank", "noopener,noreferrer");
+    } catch (error) {
+      console.error("ManPower booking error:", error);
+      window.alert(
+        "Unable to save your request. Please try again."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -356,23 +416,36 @@ const ManPower = () => {
 
             <button
               type="button"
-              style={styles.submitButton}
+              style={{
+                ...styles.submitButton,
+                opacity: isSubmitting ? 0.7 : 1,
+                cursor: isSubmitting ? "not-allowed" : "pointer",
+              }}
               onClick={submitForm}
+              disabled={isSubmitting}
               onMouseEnter={(e) => {
-                e.currentTarget.style.transform =
-                  "translateY(-2px)";
+                if (isSubmitting) return;
+                e.currentTarget.style.transform = "translateY(-2px)";
                 e.currentTarget.style.boxShadow =
                   "0 8px 18px rgba(37,211,102,0.3)";
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.transform =
-                  "translateY(0)";
+                e.currentTarget.style.transform = "translateY(0)";
                 e.currentTarget.style.boxShadow = "none";
               }}
             >
-              <FiMessageCircle size={22} />
+              {isSubmitting ? (
+                <FiLoader
+                  size={22}
+                  style={{ animation: "spin 1s linear infinite" }}
+                />
+              ) : (
+                <FiMessageCircle size={22} />
+              )}
 
-              <span>Send via WhatsApp</span>
+              <span>
+                {isSubmitting ? "Saving..." : "Send via WhatsApp"}
+              </span>
             </button>
           </div>
         </div>

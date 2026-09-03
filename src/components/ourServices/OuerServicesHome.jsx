@@ -22,14 +22,6 @@ const OuerServicesHome = () => {
     },
     {
       id: 2,
-      serviceName: "Home Rent",
-      title: "HomeRent",
-      subtitle: "Find your perfect home",
-      icon: FaHome,
-      colors: ["#2193B0", "#6DD5ED"],
-    },
-    {
-      id: 3,
       serviceName: "Services",
       title: "Services",
       subtitle: "Find trusted services",
@@ -37,12 +29,20 @@ const OuerServicesHome = () => {
       colors: ["#7F00FF", "#E100FF"],
     },
     {
-      id: 4,
+      id: 3,
       serviceName: "Construction Materials",
       title: "ConstructionMaterials",
       subtitle: "Building materials nearby",
       icon: FaBuilding,
       colors: ["#834D9B", "#D04ED6"],
+    },
+    {
+      id: 4,
+      serviceName: "Civic Assist",
+      title: "CivicAssist",
+      subtitle: "Get civic assistance",
+      icon: FaBuilding,
+      colors: ["#FF512F", "#DD2476"],
     },
     {
       id: 5,
@@ -53,6 +53,7 @@ const OuerServicesHome = () => {
       colors: ["#11998E", "#38EF7D"],
       fullWidth: true,
     },
+    
   ];
 
   const handleSelectedService = (item) => {
@@ -421,9 +422,8 @@ const OuerServicesHome = () => {
                   }}
                 >
                   <div
-                    className={`service-card ${
-                      item.fullWidth ? "full-width-mobile" : ""
-                    }`}
+                    className={`service-card ${item.fullWidth ? "full-width-mobile" : ""
+                      }`}
                     style={{
                       ...styles.card,
                       background: `linear-gradient(135deg, ${item.colors[0]}, ${item.colors[1]})`,
@@ -453,11 +453,10 @@ const OuerServicesHome = () => {
 
                     {/* Card Content */}
                     <div
-                      className={`service-card-content ${
-                        item.fullWidth
+                      className={`service-card-content ${item.fullWidth
                           ? "full-width-mobile-content"
                           : ""
-                      }`}
+                        }`}
                       style={{
                         ...styles.cardContent,
                         ...(item.fullWidth
