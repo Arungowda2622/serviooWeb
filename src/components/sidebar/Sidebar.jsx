@@ -1,9 +1,10 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { signOut, deleteUser } from "firebase/auth";
 import colors from "../theme/colors";
 import { deleteDoc, doc } from "firebase/firestore";
 import { auth, db } from "../firebase/firebaseConfig";
+import { getUserRole } from "../utils/authUtils";
 import {
     FiHome,
     FiMenu,
@@ -21,6 +22,25 @@ const Sidebar = ({ user }) => {
     const navigate = useNavigate();
     const [isOpen, setIsOpen] = useState(false);
     const [expandedMenu, setExpandedMenu] = useState(null);
+    const [isAdmin, setIsAdmin] = useState(false);
+
+    useEffect(() => {
+        let isMounted = true;
+
+        const loadUserRole = async () => {
+            const role = await getUserRole();
+
+            if (isMounted) {
+                setIsAdmin(role === "admin");
+            }
+        };
+
+        loadUserRole();
+
+        return () => {
+            isMounted = false;
+        };
+    }, [user]);
 
     const handleLogout = async () => {
         try {
@@ -50,11 +70,11 @@ const Sidebar = ({ user }) => {
             icon: FiShoppingBag,
             path: "/Enquiries",
         },
-        {
+        ...(isAdmin ? [{
             label: "Admin Settings",
             icon: FiSettings,
             path: "/adminHome",
-        },
+        }] : []),
         {
             label: "Change Password",
             icon: FiLock,
